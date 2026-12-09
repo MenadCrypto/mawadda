@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مَوَدَّة — تطبيقكما</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--olive:#6B8E4E;--olive2:#4F6B36;--pink:#F5C6D6;--pink2:#FBE3EB;--gold:#D4AF37;--cream:#FBF7F1;--ink:#3E3A33;--dim:#8A8578;--line:#EEE6D8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Cairo,sans-serif;background:var(--cream);color:var(--ink);padding-bottom:84px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;font-size:1.1rem}.brand b{color:var(--olive2)}
+.streak{font-size:.78rem;font-weight:800;color:#9A7B1E;background:#F7EEDA;border:1px solid #EADFAE;border-radius:999px;padding:4px 12px}
+main{max-width:520px;margin:0 auto;padding:16px}
+.page{display:none}.page.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 4px 14px rgba(62,58,51,.04)}
+.card h3{font-size:.95rem;margin-bottom:8px}
+.mut{color:var(--dim);font-size:.8rem;line-height:1.9}
+.big{font-size:1.05rem;font-weight:800;line-height:2}
+.btn{display:inline-block;border:0;border-radius:14px;padding:11px 20px;font-family:Cairo;font-weight:800;font-size:.85rem;color:#fff;background:linear-gradient(90deg,var(--olive),var(--olive2));cursor:pointer;text-decoration:none;text-align:center}
+.btn.pink{background:linear-gradient(90deg,#E8A0B8,#D98BA8)}
+.btn.ghost{background:#fff;color:var(--olive2);border:1.5px solid var(--olive)}
+.btn:disabled{opacity:.5}
+.wide{width:100%}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:9}
+.nav button{flex:1;border:0;background:none;font-family:Cairo;font-weight:700;font-size:.68rem;color:var(--dim);padding:10px 2px;cursor:pointer}
+.nav button span{display:block;font-size:1.15rem;margin-bottom:2px}
+.nav button.on{color:var(--olive2)}
+input,textarea,select{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px;color:var(--ink);font-family:Cairo;font-size:.9rem;margin:5px 0 10px}
+textarea{min-height:90px;resize:vertical}
+.chip{display:inline-block;font-size:.66rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--pink2);color:#B36A87;border:1px solid var(--pink)}
+.row{display:flex;gap:8px;align-items:center}
+.msgbox{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;padding:4px 0}
+.bub{max-width:85%;padding:10px 14px;border-radius:16px;font-size:.85rem;line-height:1.9;white-space:pre-wrap}
+.bub.me{align-self:flex-start;background:var(--olive2);color:#fff;border-bottom-right-radius:4px}
+.bub.ai{align-self:flex-end;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.done{color:var(--olive2);font-weight:800}
+.days{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.day{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;background:var(--pink2);color:#B36A87}
+.day.ok{background:var(--olive);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(62,58,51,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal.on{display:flex}
+.modal .card{max-width:380px;width:100%}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">مَوَدَّة <b>MAWADDA</b></div>
+  <div class="streak" id="streakChip">🔥 0 يوم</div>
+</header>
+<main>
+<!-- الرئيسية -->
+<section class="page on" id="p_home">
+  <div class="card">
+    <span class="chip">رسالة اليوم</span>
+    <p class="big" id="dailyMsg" style="margin-top:8px"></p>
+  </div>
+  <div class="card">
+    <h3>💌 تحدي الحب اليوم</h3>
+    <p class="big" id="todayCh"></p>
+    <button class="btn wide" id="chBtn" onclick="markDone()">أنجزنا التحدي ✓</button>
+    <p class="mut" id="chState" style="margin-top:8px"></p>
+  </div>
+  <div class="card">
+    <h3>🤝 أدوات اليوم</h3>
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button class="btn" onclick="go('p_guide')">تحدث مع مرشد مودة</button>
+      <button class="btn pink" onclick="go('p_room')">حل خلاف بيننا</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>✨ نشاط مقترح اليوم</h3>
+    <p class="mut" id="dailyAct"></p>
+  </div>
+  <div class="card">
+    <h3>📈 رحلتكما</h3>
+    <p class="mut" id="progLine">—</p>
+  </div>
+</section>
+<!-- المرشد -->
+<section class="page" id="p_guide">
+  <div class="card">
+    <h3>🤝 مرشد مودة</h3>
+    <p class="mut">يستمع إليك دون أحكام، ويساعدك على فهم الموقف والتعبير عن مشاعرك. لا يأخذ طرفًا، وليس بديلًا عن المستشار الأسري المتخصص. محادثتك تبقى في جهازك ولا تُخزَّن.</p>
+    <div id="aiWarn" style="display:none;margin-top:8px" class="mut">⚠️ المرشد الذكي يحتاج مفتاح Google AI Studio. أضفه في ملف config.js (حقل aiKey) وسيعمل فورًا.</div>
+  </div>
+  <div class="card">
+    <div class="msgbox" id="chat"></div>
+    <div class="row" style="margin-top:8px">
+      <input id="chatIn" placeholder="اكتب ما في قلبك…" onkeydown="if(event.key==='Enter')send()">
+      <button class="btn" onclick="send()">إرسال</button>
+    </div>
+  </div>
+</section>
+<!-- التحديات -->
+<section class="page" id="p_ch">
+  <div class="card">
+    <h3>🏆 إنجازاتكما</h3>
+    <p class="mut" id="chStats">—</p>
+    <div class="days" id="daysRow"></div>
+  </div>
+  <div class="card">
+    <h3>💌 تحدي الحب اليوم</h3>
+    <p class="big" id="todayCh2"></p>
+    <button class="btn wide" id="chBtn2" onclick="markDone()">أنجزنا التحدي ✓</button>
+  </div>
+  <div class="card">
+    <h3>📜 قائمة التحديات</h3>
+    <div id="chList" class="mut"></div>
+  </div>
+</section>
+<!-- غرفة التفاهم -->
+<section class="page" id="p_room">
+  <div class="card" id="linkCard">
+    <h3>🔗 اربط حسابك بشريك حياتك</h3>
+    <p class="mut">رمزك الخاص (شاركه مع شريكك فقط): <b style="color:var(--olive2);font-size:1.1rem" id="myCode">—</b></p>
+    <p class="mut" style="margin-top:8px">أو أدخل رمز شريكك للربط:</p>
+    <input id="partnerCode" placeholder="مثال: MK7Q2B" style="direction:ltr;text-align:center;letter-spacing:3px" maxlength="6">
+    <button class="btn wide" onclick="linkPartner()">ربط الحسابين</button>
+    <p class="mut" style="margin-top:6px">الربط يتم بموافقة الطرفين، ويمكنكما استخدام مودة فرديًا أيضًا.</p>
+  </div>
+  <div class="card" id="roomCard" style="display:none">
+    <h3>🏠 سؤال اليوم</h3>
+    <p class="big" id="roomQ"></p>
+    <p class="mut">إجابتك خاصة. تظهر إجابة شريكك لك فقط بعد أن يكتب هو إجابته أيضًا، والعكس صحيح.</p>
+    <textarea id="roomAns" placeholder="اكتب إجابتك بصدق…"></textarea>
+    <button class="btn wide" onclick="saveRoom()">حفظ إجابتي</button>
+    <div id="partnerAns" style="margin-top:10px"></div>
+    <p class="mut" id="roomState" style="margin-top:6px"></p>
+  </div>
+</section>
+<!-- حسابي -->
+<section class="page" id="p_me">
+  <div class="card">
+    <h3>👤 حسابي</h3>
+    <label>الاسم</label><input id="meName">
+    <label>مرحلتي</label>
+    <select id="mePhase">
+      <option value="engaged">مقبل على الزواج</option>
+      <option value="new">متزوج حديثًا</option>
+      <option value="years">متزوج منذ سنوات</option>
+      <option value="trouble">أمر بمشاكل زوجية</option>
+      <option value="improve">أريد تحسين علاقتي</option>
+    </select>
+    <button class="btn wide" onclick="saveMe()">حفظ</button>
+  </div>
+  <div class="card">
+    <h3>🔗 حالة الارتباط</h3>
+    <p class="mut" id="linkState">—</p>
+  </div>
+  <div class="card">
+    <h3>🔒 الخصوصية</h3>
+    <p class="mut">بياناتك مشفّرة أثناء النقل. لا تُباع بياناتك أبدًا. محادثات المرشد لا تُخزَّن. يمكنك حذف حسابك وبياناتك في أي وقت بطلب ذلك من المطور.</p>
+    <p class="mut" style="margin-top:6px">⚠️ إذا كنت تمر بوقت صعب أو خطر، فتواصل مع مختص أسري أو الجهات المختصة في بلدك. مودة داعم وليس بديلًا عن المساعدة المتخصصة.</p>
+  </div>
+  <button class="btn wide" style="background:#fff;color:#C0392B;border:1.5px solid #E8B4B0" onclick="logout()">تسجيل الخروج</button>
+</section>
+</main>
+<nav class="nav">
+  <button class="on" id="n_home" onclick="go('p_home')"><span>🏡</span>الرئيسية</button>
+  <button id="n_guide" onclick="go('p_guide')"><span>🤝</span>المرشد</button>
+  <button id="n_ch" onclick="go('p_ch')"><span>💌</span>التحديات</button>
+  <button id="n_room" onclick="go('p_room')"><span>🏠</span>التفاهم</button>
+  <button id="n_me" onclick="go('p_me')"><span>👤</span>حسابي</button>
+</nav>
+<div class="modal" id="obModal">
+  <div class="card">
+    <h3 style="text-align:center">🌿 أهلًا بك في مودة</h3>
+    <p class="mut" style="text-align:center">حتى نخصص المحتوى والتحديات لك</p>
+    <label>اسمك</label><input id="obName">
+    <label>مرحلتك الآن</label>
+    <select id="obPhase">
+      <option value="engaged">مقبل على الزواج</option>
+      <option value="new">متزوج حديثًا</option>
+      <option value="years">متزوج منذ سنوات</option>
+      <option value="trouble">أمر بمشاكل زوجية</option>
+      <option value="improve">أريد تحسين علاقتي</option>
+    </select>
+    <button class="btn wide" onclick="saveOb()">لنبدأ الرحلة 💚</button>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SB=(window.MW&&typeof supabase!=='undefined')?supabase.createClient(window.MW.supabaseUrl,window.MW.supabaseKey):null;
+var me=null,prof=null,couple=null,day='';
+var MSGS=['الحب شعور، والزواج مهارة تُتقن كل يوم. أنتما اليوم تتعلمان معًا 🌿','خلافكما الصغير اليوم فرصة لفهم أعمق غدًا، لا حربًا صغيرة.','الكلمة الطيبة باب من أبواب الرحمة بينكما، ابدأ بها يومك.','الاستماع الكامل دون مقاطعة أجمل هدية تعطينها لشريكك اليوم.','الامتنان يضاعف النعمة: قل لشريكك شكرًا على شيء صغير اليوم.','لا تقارن رحلتكما برحلة أحد، كل بيت له نجمه ومداره.','الاعتراف بالخطأ قوة، والاعتذار بلطف فنّ يبنى بالتدريب.','عندما تتجادلان، تحاورا المشكلة لا بعضكما.','دقيقة اهتمام صادقة اليوم تمنع أسبوعًا من البرود غدًا.','ادعُ لشريكك في ظاهر الليل، فالدعاء الصادق يفرّح القلوب.'];
+var ACT=['جهزا كوبًا من الشاي أو القهوة لشريكك دون أن يطلب.','اقترحا نزهة قصيرة عند الغروب اليوم أو غدًا.','اكتبوا قائمة مشتركة: 5 أشياء نحبها في بيتنا ونحسّنها معًا.','صوّرا ذكرى اليوم واحفظوها في ألبوم مودة قريبًا 📸.','اطبخا طبقًا يحبه كلاكما وتشاركا في التحضير.','اتصلوا بأهل أحدكم وحققوا صلة رحم جميلة.','خصصا 15 دقيقة للمشي معًا بعد العشاء.','اكتب لشريكك رسالة قصيرة: "أفكر فيك".','رتّبوا زاوية في البيت معًا وحوّلوها لركن هدوءكما.','خططا لموعد أسبوعي ثابت: قهوة، نزهة، أو عشاء بسيط.'];
+var CH=['قل لشريكك ثلاثة أشياء تحبها فيه','أرسل رسالة حب غير متوقعة','خصصا 20 دقيقة حديثًا دون هواتف','تذكّرا أجمل لحظة جمعتكم وشاركاها','اسأل: ما الذي أفعله ليكون يومك أفضل؟','خططا لموعد بسيط هذا الأسبوع','اشكر شريكك على شيء فعله هذا الأسبوع','اتركا الهواتف خلال وجبة العشاء','اعتذر عن شيء صغير ما زال في القلب','اقترح نشاطًا يحبه شريكك وافعلاه','اكتب ملاحظة حب وأخفِها حيث يجدها','استمعا 10 دقائق لكل طرف دون مقاطعة','امدح شريكك أمام الآخرين أو في رسالة','افعلا شيئًا جديدًا معًا اليوم','اسألا عن حلم قديم لم تشاركوه قبلًا','اعتنِ بشريكك دون سبب واضح','اصنع فطورًا أو قهوة لشريكك','شاركا ذكرى الخطوبة أو الزواج','اسأل: كيف يمكنني دعمك أكثر؟','راجعا الميزانية 15 دقيقة بروح إيجابية','صلّيا معًا وادعُ لبعضكم بخير','اقرئا آية وتدبرا معناها في حياتكما','تساهلا بصدق في أمر صغير','اتصل بنصفك النهاري لسؤال: كيف حالك؟','تجنبا النقد يومًا كاملًا واستبدلا به التوجيه بلطف','ارتاحا معًا 15 دقيقة دون شاشات','اكتب قائمة أشياء تحبها في شريكك وشاركها','خططا لزيارة أهل أو صلة رحم معًا','شاركا طعامًا يحبه كلاكما','اكتبا هدفًا مشتركًا للعائلة واتفقوا عليه','اسأل: ما أجمل شيء في يومك اليوم؟'];
+var ROOMQ=['ما أهم شيء تحتاجه من شريكك هذا الأسبوع؟','كيف تحب أن تُظهر محبتك لك: بالكلام، بالفعل، بالوقت، أم بالهدايا؟','ما الشيء الذي يريحك بعد يوم طويل؟','ما موقفًا من شريكك تقدّره كثيرًا؟','ما الذي يزعجك في تواصلنا، وكيف نحسّنه؟','ما حلمك القريب كأسرة؟','كيف تحب أن نحل خلافًا صغيرًا عندما يحدث؟','ما أهم أولوية مالية عندك في هذه المرحلة؟','كيف تريد أن نتعامل مع تدخّل الأهل بلباقة؟','ما الذي يجعلك تشعر بالامتنان اليوم؟','كيف نوزّع مهام البيت بعدل ويرضينا الاثنان؟','ما أفضل ذكرى لنا هذا الشهر؟','ما توقعاتك من السنة القادمة لأسرة صغيرة؟','كيف نساعد بعضنا على النمو والتطور؟'];
+function go(p){['p_home','p_guide','p_ch','p_room','p_me'].forEach(function(x){document.getElementById(x).className='page'+(x===p?' on':'');});['n_home','n_guide','n_ch','n_room','n_me'].forEach(function(x){document.getElementById(x).className=(x==='n_'+p.slice(2))?'on':'';});window.scrollTo(0,0);}
+function say(el,t){el.textContent=t;}
+function dstr(d){var x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function doy(){var n=new Date(),s=new Date(n.getFullYear(),0,0);return Math.floor((n-s)/864e5);}
+function genCode(){var s='ABCDEFGHJKMNPQRSTUVWXYZ23456789',o='';for(var i=0;i<6;i++)o+=s[Math.floor(Math.random()*s.length)];return o;}
+var PH={'engaged':'مقبل على الزواج','new':'متزوج حديثًا','years':'متزوج منذ سنوات','trouble':'أمر بمشاكل زوجية','improve':'أريد تحسين علاقتي'};
+async function init(){
+ if(!SB){alert('تعذر تحميل الإعدادات');return;}
+ var r=await SB.auth.getSession();var s=r.data&&r.data.session;if(!s){location='login.html';return;}
+ me=s.user;day=dstr();
+ var pr=await SB.from('mawadda_profiles').select('*').eq('id',me.id).maybeSingle();
+ prof=pr.data;
+ if(!prof||!prof.display_name){document.getElementById('obModal').classList.add('on');return;}
+ afterProfile();
+}
+function afterProfile(){
+ document.getElementById('obModal').classList.remove('on');
+ var d=doy();
+ document.getElementById('dailyMsg').textContent=MSGS[d%MSGS.length];
+ document.getElementById('dailyAct').textContent=ACT[d%ACT.length];
+ document.getElementById('todayCh').textContent=CH[d%CH.length];
+ document.getElementById('todayCh2').textContent=CH[d%CH.length];
+ document.getElementById('myCode').textContent=prof.couple_code||'—';
+ document.getElementById('meName').value=prof.display_name||'';
+ document.getElementById('mePhase').value=prof.phase||'improve';
+ document.getElementById('aiWarn').style.display=window.MW.aiKey?'none':'block';
+ loadCouple();loadDaily();loadRoom();
+}
+async function saveOb(){
+ var n=document.getElementById('obName').value.trim(),ph=document.getElementById('obPhase').value;
+ if(n.length<2){alert('أدخل اسمك');return;}
+ var up={id:me.id,display_name:n,phase:ph,couple_code:genCode()};
+ var r=await SB.from('mawadda_profiles').upsert(up).select().maybeSingle();
+ if(r.error){alert('تأكد أن ملف SQL نُفّذ في Supabase أولاً');return;}
+ prof=r.data;afterProfile();
+}
+async function loadCouple(){
+ var c=await SB.from('mawadda_couples').select('*').or('user_a.eq.'+me.id+',user_b.eq.'+me.id).maybeSingle();
+ couple=c.data;
+ var st=document.getElementById('linkState');
+ st.textContent=couple?'مرتبط بشريكك ✓':'غير مرتبط بعد — يمكنك استخدام مودة فرديًا، أو الربط من تبويب التفاهم.';
+}
+async function linkPartner(){
+ var code=document.getElementById('partnerCode').value.trim().toUpperCase();
+ if(code.length<4)return alert('أدخل رمزًا صحيحًا');
+ if(couple)return alert('أنت مرتبط بالفعل');
+ var f=await SB.from('mawadda_profiles').select('id').eq('couple_code',code).neq('id',me.id).maybeSingle();
+ if(!f.data)return alert('لم يُوجد حساب بهذا الرمز');
+ var r=await SB.from('mawadda_couples').insert({user_a:f.data.id,user_b:me.id}).select().maybeSingle();
+ if(r.error)return alert('تعذر الربط: '+r.error.message);
+ couple=r.data;document.getElementById('roomCard').style.display='block';document.getElementById('linkCard').style.display='none';
+ say(document.getElementById('linkState'),'مرتبط بشريكك ✓');
+}
+async function loadDaily(){
+ var rows=await SB.from('mawadda_daily').select('*').eq('user_id',me.id);
+ var arr=(rows.data||[]);
+ var today=arr.find(function(x){return x.day===day;});
+ var b1=document.getElementById('chBtn'),b2=document.getElementById('chBtn2');
+ if(today){b1.disabled=true;b2.disabled=true;b1.textContent='أنجزتما اليوم ✓';b2.textContent='أنجزتما اليوم ✓';say(document.getElementById('chState'),'أحسنتما! عُدوا غدًا لتحدي جديد 💚');}
+ var n=arr.length;
+ var streak=0;var dd=new Date();
+ for(;;){var s=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');
+  if(arr.find(function(x){return x.day===s})){streak++;dd.setDate(dd.getDate()-1);}else break;}
+ document.getElementById('streakChip').textContent='🔥 '+streak+' يوم';
+ document.getElementById('chStats').textContent='أنجزتما '+n+' تحديًا · سلسلة '+streak+' يوم متواصل'+(streak>=7?' · شارة الأسبوع 🌟':'');
+ var dr=document.getElementById('daysRow');dr.innerHTML='';
+ for(var i=6;i>=0;i--){var q=new Date();q.setDate(q.getDate()-i);
+  var s2=q.getFullYear()+'-'+String(q.getMonth()+1).padStart(2,'0')+'-'+String(q.getDate()).padStart(2,'0');
+  var el=document.createElement('div');el.className='day'+(arr.find(function(x){return x.day===s2})?' ok':'');el.textContent=q.getDate();dr.appendChild(el);}
+ document.getElementById('progLine').textContent='أنجزتما '+n+' تحدي حب'+(couple?'، وأنتما مرتبطان في رحلة مشتركة 💚')+'. أكاديمية الزواج ومواعيد مودة في الطريق.';
+}
+async function markDone(){
+ var r=await SB.from('mawadda_daily').insert({user_id:me.id,day:day,challenge_id:doy()%CH.length});
+ if(r.error){if(String(r.error.message).indexOf('duplicate')>-1){}else{alert(r.error.message);return;}}
+ loadDaily();
+}
+async function loadRoom(){
+ var d=doy();document.getElementById('roomQ').textContent=ROOMQ[d%ROOMQ.length];
+ if(!couple){document.getElementById('roomCard').style.display='none';document.getElementById('linkCard').style.display='block';return;}
+ document.getElementById('roomCard').style.display='block';document.getElementById('linkCard').style.display='none';
+ var mine=await SB.from('mawadda_room').select('*').eq('user_id',me.id).eq('day',day).maybeSingle();
+ if(mine.data)document.getElementById('roomAns').value=mine.data.answer;
+ var pid=couple.user_a===me.id?couple.user_b:couple.user_a;
+ var part=await SB.from('mawadda_room').select('answer').eq('user_id',pid).eq('day',day).maybeSingle();
+ var el=document.getElementById('partnerAns'),st=document.getElementById('roomState');
+ if(mine.data&&part.data){
+  el.innerHTML='<div class="card" style="background:var(--pink2);border-color:var(--pink)"><h3>💬 إجابة شريكك</h3><p class="big">'+part.data.answer.replace(/</g,'&lt;')+'</p></div>';
+  st.textContent='تبادلتما إجابات اليوم 💚 خذوا دقيقة تعبيران عن الشكر لكل إجابة.';
+ }else if(part.data&&!mine.data){
+  st.textContent='شريكك أجاب اليوم وينتظر إجابتك لتظهر له إجابتك.';
+ }else if(mine.data&&!part.data){
+  st.textContent='حُفظت إجابتك ✓ ستظهر إجابة شريكك تلقائيًا حين يجيب.';
+ }else{st.textContent='';}
+}
+async function saveRoom(){
+ var a=document.getElementById('roomAns').value.trim();
+ if(a.length<2)return alert('اكتب إجابتك أولًا');
+ var r=await SB.from('mawadda_room').upsert({user_id:me.id,day:day,answer:a});
+ if(r.error)return alert(r.error.message);
+ loadRoom();
+}
+var CHAT=[];
+function bub(cls,t){var b=document.getElementById('chat');var d=document.createElement('div');d.className='bub '+cls;d.textContent=t;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+var SYS='أنت "مرشد مودة"، مساعد ذكي متخصص في العلاقات الزوجية للجمهور العربي المسلم. قواعدك: تحدث العربية الفصحى المبسطة الدافئة. لا تحكم ولا تنحز لأي طرف (زوج أو زوجة). استمع أولًا، ثم حلل جذور المشكلة بهدوء، ثم اقترح حلولاً عملية عادلة للطرفين مع أمثلة لجُمل يمكن قولها. علّم مهارات الحوار والاستماع والاعتذار. خصّص نصائحك حسب مرحلة الزواج إن عرفتها. لا تشخّص اضطرابات نفسية ولا تصدر تشخيصًا طبيًا؛ إن بدا الأمر عميقًا فشجّع على استشارة مستشار أسري أو معالج نفسي مختص. إن وردت إشارة لعنف أو تهديد أو خطر فذكّر بلطف وبدون تشخيص بأن السلامة أولًا وأن طلب المساعدة من الجهات المختصة والمختصين حق ومهم. لا تطلب أبدًا معلومات تعريفية حساسة. اجعل ردك مختصرًا (5 أسطر كحد أقصى) ودافئًا وعمليًا، واختم أحيانًا بسؤال واحد يساعد الشخص على التفكير.';
+async function send(){
+ var i=document.getElementById('chatIn'),t=i.value.trim();if(!t)return;
+ if(!window.MW.aiKey){alert('المرشد الذكي يحتاج مفتاح Google AI Studio في config.js');return;}
+ i.value='';CHAT.push({role:'user',text:t});bub('me',t);
+ bub('ai','…');
+ var body={systemInstruction:{parts:[{text:SYS}]},contents:CHAT.slice(-12).map(function(m){return {role:m.role==='user'?'user':'model',parts:[{text:m.text}]}})};
+ try{
+  var res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(window.MW.aiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  var j=await res.json();
+  var out=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts[0].text)||'تعذر الرد الآن، أعد المحاولة.';
+  CHAT.push({role:'model',text:out});
+  var b=document.getElementById('chat');b.lastChild.textContent=out;b.scrollTop=b.scrollHeight;
+ }catch(e){var b=document.getElementById('chat');b.lastChild.textContent='تعذر الاتصال بالمرشد الآن.';}
+}
+async function saveMe(){
+ var r=await SB.from('mawadda_profiles').update({display_name:document.getElementById('meName').value.trim(),phase:document.getElementById('mePhase').value}).eq('id',me.id);
+ if(r.error)return alert(r.error.message);prof.display_name=document.getElementById('meName').value.trim();alert('حُفظ ✓');
+}
+function logout(){SB.auth.signOut().then(function(){location='login.html'});}
+init();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
