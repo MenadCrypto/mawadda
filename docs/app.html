@@ -83,7 +83,7 @@ textarea{min-height:90px;resize:vertical}
   <div class="card">
     <h3>🤝 مرشد مودة</h3>
     <p class="mut">يستمع إليك دون أحكام، ويساعدك على فهم الموقف والتعبير عن مشاعرك. لا يأخذ طرفًا، وليس بديلًا عن المستشار الأسري المتخصص. محادثتك تبقى في جهازك ولا تُخزَّن.</p>
-    <div id="aiWarn" style="display:none;margin-top:8px" class="mut">⚠️ المرشد الذكي يحتاج مفتاح Google AI Studio. أضفه في ملف config.js (حقل aiKey) وسيعمل فورًا.</div>
+    <div id="aiWarn" style="display:none;margin-top:8px" class="mut">⚠️ المرشد الذكي يحتاج مفتاح Google AI Studio. يُضاف من لوحة الإدارة (admin.html) وسيعمل فورًا.</div>
   </div>
   <div class="card">
     <div class="msgbox" id="chat"></div>
@@ -220,7 +220,7 @@ function afterProfile(){
  document.getElementById('myCode').textContent=prof.couple_code||'—';
  document.getElementById('meName').value=prof.display_name||'';
  document.getElementById('mePhase').value=prof.phase||'improve';
- document.getElementById('aiWarn').style.display=window.MW.aiKey?'none':'block';
+ aiKey().then(function(k){document.getElementById('aiWarn').style.display=k?'none':'block';});
  loadCouple();loadDaily();loadRoom();
 }
 async function saveOb(){
@@ -296,17 +296,19 @@ async function saveRoom(){
  try{await DB.collection('mawadda_room').doc(me.uid+'_'+day).set({user_id:me.uid,day:day,answer:a},{merge:true});}catch(e){return alert('تعذر الحفظ: تأكد من قواعد Firestore');}
  loadRoom();
 }
+async function aiKey(){ try{var s=await DB.collection('mawadda_settings').doc('guide').get(); if(s.exists&&s.data().aiKey)return s.data().aiKey;}catch(e){} return (window.MW&&window.MW.aiKey)||''; }
 var CHAT=[];
 function bub(cls,t){var b=document.getElementById('chat');var d=document.createElement('div');d.className='bub '+cls;d.textContent=t;b.appendChild(d);b.scrollTop=b.scrollHeight;}
 var SYS='أنت "مرشد مودة"، مساعد ذكي متخصص في العلاقات الزوجية للجمهور العربي المسلم. قواعدك: تحدث العربية الفصحى المبسطة الدافئة. لا تحكم ولا تنحز لأي طرف (زوج أو زوجة). استمع أولًا، ثم حلل جذور المشكلة بهدوء، ثم اقترح حلولاً عملية عادلة للطرفين مع أمثلة لجُمل يمكن قولها. علّم مهارات الحوار والاستماع والاعتذار. خصّص نصائحك حسب مرحلة الزواج إن عرفتها. لا تشخّص اضطرابات نفسية ولا تصدر تشخيصًا طبيًا؛ إن بدا الأمر عميقًا فشجّع على استشارة مستشار أسري أو معالج نفسي مختص. إن وردت إشارة لعنف أو تهديد أو خطر فذكّر بلطف وبدون تشخيص بأن السلامة أولًا وأن طلب المساعدة من الجهات المختصة والمختصين حق ومهم. لا تطلب أبدًا معلومات تعريفية حساسة. اجعل ردك مختصرًا (5 أسطر كحد أقصى) ودافئًا وعمليًا، واختم أحيانًا بسؤال واحد يساعد الشخص على التفكير.';
 async function send(){
  var i=document.getElementById('chatIn'),t=i.value.trim();if(!t)return;
- if(!window.MW.aiKey){alert('المرشد الذكي يحتاج مفتاح Google AI Studio في config.js');return;}
+ var K=await aiKey();
+ if(!K){alert('المرشد الذكي يحتاج مفتاح Google AI Studio — يضيفه مطوّر التطبيق من لوحة الإدارة admin.html');return;}
  i.value='';CHAT.push({role:'user',text:t});bub('me',t);
  bub('ai','…');
  var body={systemInstruction:{parts:[{text:SYS}]},contents:CHAT.slice(-12).map(function(m){return {role:m.role==='user'?'user':'model',parts:[{text:m.text}]}})};
  try{
-  var res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(window.MW.aiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  var res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   var j=await res.json();
   var out=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts[0].text)||'تعذر الرد الآن، أعد المحاولة.';
   CHAT.push({role:'model',text:out});

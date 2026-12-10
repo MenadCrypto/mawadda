@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مَوَدَّة — لوحة الإدارة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--olive:#6B8E4E;--olive2:#4F6B36;--pink:#FBE3EB;--gold:#D4AF37;--cream:#FBF7F1;--ink:#3E3A33;--dim:#8A8578;--line:#EEE6D8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Cairo,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;padding:20px}
+.box{max-width:400px;margin:8vh auto 0}
+.logo{width:64px;height:64px;border-radius:22px;margin:0 auto 12px;background:linear-gradient(135deg,var(--olive),var(--olive2));display:flex;align-items:center;justify-content:center;font-size:1.8rem}
+h1{text-align:center;font-size:1.3rem;font-weight:900}
+.tag{text-align:center;color:var(--dim);font-size:.8rem;font-weight:700;margin-bottom:18px}
+.tabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px;margin-bottom:14px}
+.tabs span{flex:1;text-align:center;padding:10px;border-radius:12px;font-weight:800;font-size:.9rem;color:var(--dim);cursor:pointer}
+.tabs span.on{background:linear-gradient(90deg,var(--olive),var(--olive2));color:#fff}
+label{font-size:.78rem;color:var(--dim)}
+input{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);font-family:Cairo;font-size:.92rem;margin:5px 0 12px}
+button.go{width:100%;border:0;border-radius:14px;padding:13px;font-family:Cairo;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(90deg,var(--olive),var(--olive2));cursor:pointer}
+button.b2{width:100%;border:1.5px solid var(--olive);border-radius:14px;padding:11px;font-family:Cairo;font-weight:800;font-size:.9rem;color:var(--olive2);background:#fff;cursor:pointer;margin-top:8px}
+.msg{min-height:22px;font-size:.8rem;font-weight:700;margin-top:10px;text-align:center}
+.ok{color:var(--olive2)}.err{color:#C0392B}
+.head{display:flex;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto 18px;flex-wrap:wrap;gap:8px}
+.head .l{display:flex;align-items:center;gap:10px;font-weight:900}
+.head .l .logo{margin:0;width:44px;height:44px;border-radius:14px;font-size:1.2rem}
+.head small{color:var(--dim);display:block;font-weight:700}
+button.out{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 16px;font-family:Cairo;font-weight:800;color:var(--dim);cursor:pointer}
+.wrap{max-width:900px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.card b{font-size:1.5rem;display:block}
+.card span{font-size:.75rem;color:var(--dim);font-weight:700}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.panel h3{font-size:.95rem;font-weight:900;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1;min-width:200px;margin:0}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{color:var(--dim);text-align:right;padding:6px;border-bottom:1px solid var(--line);font-size:.72rem}
+td{padding:7px 6px;border-bottom:1px solid #F5EFE6;word-break:break-all}
+.status{font-size:.8rem;font-weight:800;padding:8px 12px;border-radius:10px;display:inline-block;margin-bottom:10px}
+.st-ok{background:#EAF3E3;color:var(--olive2)}
+.st-no{background:var(--pink);color:#B34A6B}
+.note{font-size:.72rem;color:var(--dim);margin-top:8px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<div id="gate" class="box" style="display:none">
+  <div class="logo">💍</div>
+  <h1>مَوَدَّة — لوحة الإدارة</h1>
+  <div class="tag">هذه الصفحة لمطوّر التطبيق فقط</div>
+  <div class="tabs">
+    <span id="t_li" class="on" onclick="mode('li')">دخول</span>
+    <span id="t_su" onclick="mode('su')">إنشاء حساب</span>
+  </div>
+  <label>البريد الإلكتروني</label><input id="f_email" type="email" style="direction:ltr">
+  <label>كلمة المرور (6 أحرف على الأقل)</label><input id="f_pass" type="password" style="direction:ltr">
+  <button class="go" id="b_go" onclick="go()">دخول</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div id="denied" class="box" style="display:none">
+  <div class="logo">🚫</div>
+  <h1>غير مصرح</h1>
+  <div class="tag" id="denyWho"></div>
+  <button class="b2" onclick="AUTH.signOut()">تسجيل خروج</button>
+</div>
+
+<div id="dash" style="display:none">
+  <div class="head">
+    <div class="l"><div class="logo">💍</div><div>لوحة إدارة مودة<small id="whoAmI"></small></div></div>
+    <button class="out" onclick="AUTH.signOut()">خروج</button>
+  </div>
+  <div class="wrap">
+    <div class="cards">
+      <div class="card"><b id="c_profiles">…</b><span>حسابات مسجّلة</span></div>
+      <div class="card"><b id="c_couples">…</b><span>أزواج مرتبطون</span></div>
+      <div class="card"><b id="c_daily">…</b><span>إدخالات التحدي اليومي</span></div>
+      <div class="card"><b id="c_room">…</b><span>إجابات غرفة التفاهم</span></div>
+    </div>
+
+    <div class="panel">
+      <h3>🔑 مفتاح المرشد الذكي (Google AI Studio)</h3>
+      <div id="keyStatus" class="status st-no">جارٍ التحقق…</div>
+      <div class="row"><input id="aiKeyIn" type="password" placeholder="AIza…" style="direction:ltr"></div>
+      <div class="row">
+        <button class="go" style="width:auto;padding:12px 22px" onclick="saveKey()">حفظ المفتاح</button>
+        <button class="b2" style="width:auto;margin:0" onclick="testKey()">تجربة المفتاح</button>
+      </div>
+      <div class="msg" id="keyMsg"></div>
+      <div class="note">أنشئ المفتاح مجانًا من aistudio.google.com ثم الصقه هنا واضغط حفظ. المفتاح يُسجّل في Firestore (mawadda_settings/guide) ويقرأه التطبيق تلقائيًا، بلا إعادة نشر. المفتاح لا يُعرض بعد حفظه، ولإستبداله سجّل مفتاحًا جديدًا.</div>
+    </div>
+
+    <div class="panel">
+      <h3>👥 المستخدمون</h3>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>الاسم</th><th>المرحلة</th><th>رمز الربط</th><th>UID</th></tr></thead>
+        <tbody id="usersBody"><tr><td colspan="4">…</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var ADMIN=['menadlarbi10@gmail.com'];
+var AUTH=null,DB=null;
+try{
+  if(window.MW&&window.MW.fb&&window.MW.fb.apiKey){
+    firebase.initializeApp(window.MW.fb);
+    AUTH=firebase.auth();DB=firebase.firestore();
+  }
+}catch(e){}
+var PH={'engaged':'مقبل على الزواج','new':'متزوج حديثًا','years':'متزوج منذ سنوات','trouble':'أمر بمشاكل زوجية','improve':'أريد تحسين علاقتي'};
+function mode(m){
+  document.getElementById('t_li').className=(m==='li')?'on':'';
+  document.getElementById('t_su').className=(m==='su')?'on':'';
+  document.getElementById('b_go').textContent=(m==='li')?'دخول':'إنشاء الحساب';
+}
+function msg(t,c){var m=document.getElementById('msg');m.textContent=t;m.className='msg '+(c||'');}
+async function go(){
+  if(!AUTH){msg('بانتظار إعداد Firebase في config.js','err');return;}
+  var e=document.getElementById('f_email').value.trim().toLowerCase(),p=document.getElementById('f_pass').value;
+  if(!e||p.length<6){msg('أدخل البريد وكلمة مرور من 6 أحرف على الأقل','err');return;}
+  if(!ADMIN.includes(e)){msg('هذا البريد ليس في قائمة المطورين','err');return;}
+  var li=document.getElementById('t_li').classList.contains('on');
+  msg('جارٍ…');
+  try{
+    if(li){await AUTH.signInWithEmailAndPassword(e,p);}
+    else{await AUTH.createUserWithEmailAndPassword(e,p);}
+  }catch(err){
+    var m=(err&&err.code==='auth/wrong-password')?'كلمة المرور غير صحيحة':(err&&err.code==='auth/user-not-found')?'لا يوجد حساب بهذا البريد — جرّب «إنشاء حساب»':((err&&err.message)||'تعذر الدخول');
+    msg(m,'err');
+  }
+}
+function show(id){['gate','denied','dash'].forEach(function(x){document.getElementById(x).style.display=(x===id)?'block':'none';});}
+function fmt(t){try{var d=new Date(t);return d.toLocaleDateString('ar-DZ')+' '+d.toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});}catch(e){return t||'';}}
+async function keyDoc(){
+  var s=await DB.collection('mawadda_settings').doc('guide').get();
+  return s.exists?(s.data().aiKey||''):'';
+}
+async function renderKeyStatus(){
+  var el=document.getElementById('keyStatus');
+  try{
+    var k=await keyDoc();
+    if(k){el.textContent='المفتاح مسجّل ✓';el.className='status st-ok';}
+    else{el.textContent='لا يوجد مفتاح بعد';el.className='status st-no';}
+  }catch(e){el.textContent='تعذّر قراءة الإعدادات — تأكد من قواعد Firestore (mawadda_settings)';el.className='status st-no';}
+}
+async function saveKey(){
+  var k=document.getElementById('aiKeyIn').value.trim();
+  if(k.length<20){msgK('الصق المفتاح كاملًا (يبدأ بـ AIza)','err');return;}
+  try{
+    await DB.collection('mawadda_settings').doc('guide').set({aiKey:k,updated_at:new Date().toISOString()},{merge:true});
+    document.getElementById('aiKeyIn').value='';
+    msgK('حُفظ المفتاح ✓ المرشد سيعمل في التطبيق فورًا','ok');
+    renderKeyStatus();
+  }catch(e){msgK('تعذر الحفظ: تأكد أن قواعد mawadda_settings تسمح للإدارة بالكتابة','err');}
+}
+async function testKey(){
+  var k=document.getElementById('aiKeyIn').value.trim();
+  if(!k){try{k=await keyDoc();}catch(e){}}
+  if(!k){msgK('لا يوجد مفتاح للتجربة','err');return;}
+  msgK('جارٍ التجربة…');
+  try{
+    var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'قل: مودة'}]}]})});
+    var j=await r.json();
+    if(j.candidates&&j.candidates[0]){msgK('المفتاح يعمل ✓','ok');}
+    else{msgK('رفض Google المفتاح: '+((j.error&&j.error.message)||'مفتاح غير صالح'),'err');}
+  }catch(e){msgK('تعذر الاتصال بـ Google','err');}
+}
+function msgK(t,c){var m=document.getElementById('keyMsg');m.textContent=t;m.className='msg '+(c||'');}
+async function loadDash(u){
+  document.getElementById('whoAmI').textContent=u.email||'';
+  show('dash');
+  renderKeyStatus();
+  try{
+    var ps=await DB.collection('mawadda_profiles').get();
+    document.getElementById('c_profiles').textContent=ps.size;
+    var rows='';
+    ps.forEach(function(d){var v=d.data();
+      rows+='<tr><td>'+(v.display_name||'—')+'</td><td>'+(PH[v.phase]||v.phase||'—')+'</td><td>'+(v.couple_code||'—')+'</td><td style="direction:ltr">'+d.id.slice(0,10)+'…</td></tr>';});
+    document.getElementById('usersBody').innerHTML=rows||'<tr><td colspan="4">لا يوجد مستخدمون بعد</td></tr>';
+  }catch(e){document.getElementById('usersBody').innerHTML='<tr><td colspan="4">تعذّر القراءة — تحقق من القواعد</td></tr>';}
+  try{var cs=await DB.collection('mawadda_couples').get();document.getElementById('c_couples').textContent=cs.size;}catch(e){document.getElementById('c_couples').textContent='—';}
+  try{var ds=await DB.collection('mawadda_daily').get();document.getElementById('c_daily').textContent=ds.size;}catch(e){document.getElementById('c_daily').textContent='—';}
+  try{var rs=await DB.collection('mawadda_room').get();document.getElementById('c_room').textContent=rs.size;}catch(e){document.getElementById('c_room').textContent='—';}
+}
+if(AUTH){
+  AUTH.onAuthStateChanged(function(u){
+    if(!u){show('gate');return;}
+    var e=(u.email||'').toLowerCase();
+    if(ADMIN.includes(e)){loadDash(u);}
+    else{document.getElementById('denyWho').textContent=e;show('denied');}
+  });
+  show('gate');
+}else{show('gate');msg('بانتظار إعداد Firebase في config.js','err');}
+</script>
+</body>
+</html>

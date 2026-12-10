@@ -20,5 +20,9 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.resource.data.user_id == request.auth.uid;
       allow delete: if request.auth != null && resource.data.user_id == request.auth.uid;
     }
+    match /mawadda_settings/{doc} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.email == 'menadlarbi10@gmail.com';
+    }
   }
 }
