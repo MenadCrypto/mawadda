@@ -266,7 +266,7 @@ async function loadDaily(){
  for(var i=6;i>=0;i--){var q=new Date();q.setDate(q.getDate()-i);
   var s2=q.getFullYear()+'-'+String(q.getMonth()+1).padStart(2,'0')+'-'+String(q.getDate()).padStart(2,'0');
   var el=document.createElement('div');el.className='day'+(arr.find(function(x){return x.day===s2})?' ok':'');el.textContent=q.getDate();dr.appendChild(el);}
- document.getElementById('progLine').textContent='أنجزتما '+n+' تحدي حب'+(couple?'، وأنتما مرتبطان في رحلة مشتركة 💚')+'. أكاديمية الزواج ومواعيد مودة في الطريق.';
+ document.getElementById('progLine').textContent='أنجزتما '+n+' تحدي حب'+(couple?'، وأنتما مرتبطان في رحلة مشتركة 💚':'')+'. أكاديمية الزواج ومواعيد مودة في الطريق.';
 }
 async function markDone(){
  try{await DB.collection('mawadda_daily').doc(me.uid+'_'+day).set({user_id:me.uid,day:day,challenge_id:doy()%CH.length},{merge:true});}catch(e){alert('تعذر الحفظ: تأكد من قواعد Firestore');return;}
