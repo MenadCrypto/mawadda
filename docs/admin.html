@@ -184,7 +184,7 @@ async function testKey(){
     else{msgK('رفض Google المفتاح: '+((j.error&&j.error.message)||'مفتاح غير صالح'),'err');}
   }catch(e){msgK('تعذر الاتصال بـ Google','err');}
 }
-function genPrem(){var b='';for(var i=0;i<4;i++)b+='0123456789ABCDEF'[Math.floor(Math.random()*16)];var k=((parseInt(b,16)*7919)%65536).toString(16).toUpperCase();if(k.length<2)k='0'+k;var c='MW'+b+k;document.getElementById('genOut').textContent=c.slice(0,2)+'-'+c.slice(2);}
+function genPrem(){var b='';for(var i=0;i<4;i++)b+='0123456789ABCDEF'[Math.floor(Math.random()*16)];var k=((parseInt(b,16)*7919)%256).toString(16).toUpperCase();if(k.length<2)k='0'+k;var c='MW'+b+k;document.getElementById('genOut').textContent=c.slice(0,2)+'-'+c.slice(2);}
 function copyPrem(){var t=document.getElementById('genOut').textContent.replace(/-/g,'');if(t&&navigator.clipboard)navigator.clipboard.writeText(t);}
 function msgK(t,c){var m=document.getElementById('keyMsg');m.textContent=t;m.className='msg '+(c||'');}
 async function loadDash(u){

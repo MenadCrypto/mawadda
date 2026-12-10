@@ -344,7 +344,7 @@ async function send(){
   var b=document.getElementById('chat');b.lastChild.textContent=out;b.scrollTop=b.scrollHeight;
  }catch(e){var b=document.getElementById('chat');b.lastChild.textContent='تعذر الاتصال بالمرشد الآن — تأكد من الأنترنت ('+String(e&&e.message||'').slice(0,60)+').';}
 }
-function codeOk(c){c=(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8||c.slice(0,2)!=='MW')return false;var b=parseInt(c.slice(2,6),16),k=parseInt(c.slice(6,8),16);if(isNaN(b)||isNaN(k))return false;return (b*7919)%65536===k;}
+function codeOk(c){c=(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8||c.slice(0,2)!=='MW')return false;var b=parseInt(c.slice(2,6),16),k=parseInt(c.slice(6,8),16);if(isNaN(b)||isNaN(k))return false;return (b*7919)%256===k;}
 async function activatePrem(){
  var c=document.getElementById('premCode').value.trim();
  if(!codeOk(c))return alert('الكود غير صحيح — تأكد من نسخه كما وصلك');
