@@ -34,6 +34,11 @@ footer{text-align:center;padding:26px;color:#B9B2A2;font-size:.75rem}
 .steps{margin:8px 0 0;padding-inline-start:20px;color:var(--dim);font-size:.85rem;line-height:2.1}
 .steps b{color:var(--ink)}
 @media(max-width:640px){.story-band{grid-template-columns:1fr}}
+.faith-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.faith-card{background:#fff;border:1px solid #EEE6D8;border-radius:22px;overflow:hidden}
+.faith-card img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.faith-card figcaption{padding:14px 18px;font-size:.88rem;font-weight:700;color:var(--ink)}
+.faith-card figcaption span{display:block;font-weight:600;color:var(--dim);font-size:.78rem;margin-top:4px;line-height:1.9}
 </style>
 </head>
 <body>
@@ -68,7 +73,18 @@ footer{text-align:center;padding:26px;color:#B9B2A2;font-size:.75rem}
     <div class="card soon"><div class="ic">🌙</div><h3>موعدنا مودة والعبادة</h3><p>تبادل الدعوات الرومانسية، مخطط المواعيد، الصلاة معًا، الورد اليومي، والصدقة المشتركة.</p><span class="tag">قريبًا</span></div>
     <div class="card soon"><div class="ic">🧭</div><h3>اختبار التوافق والإنذار المبكر</h3><p>افهما بعضكما في الحب والمال والأسرة، ولاحظا مؤشرات التوتر قبل تفاقمها.</p><span class="tag">قريبًا</span></div>
   </div>
-  <div class="priv">🔒 خصوصيتك أمانة: إجاباتك خاصة، لا يظهر ردك لشريكك دون موافقتك، ولا تُباع بياناتك أبدًا. مودة داعم لكما، وليس بديلًا عن المستشار الأسري المتخصص.</div>
+  <div class="faith">
+  <h2>مودة والعبادة: الطاعة تجمع القلوب</h2>
+  <p class="sub">قريبًا في مودة: أثرٌ يومي يجعل بيتكما مسكونًا بالذكر والسكينة</p>
+  <div class="faith-grid">
+    <figure class="faith-card"><img src="img/faith-prayer.jpg" alt="زوجان يصليان معًا في البيت"><figcaption>الصلاة معًا<span>صلاة الفجر والفرائض على الحصيرين، ودعوة قصيرة بعد الفراغ منه</span></figcaption></figure>
+    <figure class="faith-card"><img src="img/faith-quran.jpg" alt="زوجان يقرآن القرآن معًا"><figcaption>ورد القرآن المشترك<span>صفحة أو ورد يومي تقرأانه معًا، بأحكام تلاوة موثوقة</span></figcaption></figure>
+    <figure class="faith-card"><div class="ic" style="width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--pink2)">🤲</div><figcaption>الصدقة المشتركة<span>مبلغ صغير يومي أو أسبوعي تتصدقان به معًا ولو بالقليل</span></figcaption></figure>
+    <figure class="faith-card"><div class="ic" style="width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#F1E8C8">📅</div><figcaption>تحدي الثلاثين يومًا<span>برنامج شهر كامل من الطاعة المشتركة يبدأ متى شئتما</span></figcaption></figure>
+  </div>
+  <p class="sub" style="margin-top:14px">مصادرها من القرآن والسنة الصحيحة، بمراجع موثوقة.</p>
+</div>
+<div class="priv">🔒 خصوصيتك أمانة: إجاباتك خاصة، لا يظهر ردك لشريكك دون موافقتك، ولا تُباع بياناتك أبدًا. مودة داعم لكما، وليس بديلًا عن المستشار الأسري المتخصص.</div>
 </div>
 <footer>© 2026 مَوَدَّة MAWADDA · By menad Larbi</footer>
 </body>
