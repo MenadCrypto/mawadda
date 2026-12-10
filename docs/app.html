@@ -308,8 +308,11 @@ async function send(){
  bub('ai','…');
  var body={systemInstruction:{parts:[{text:SYS}]},contents:CHAT.slice(-12).map(function(m){return {role:m.role==='user'?'user':'model',parts:[{text:m.text}]}})};
  try{
-  var res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  var j=await res.json();
+  var MS=['gemini-3.8-flash','gemini-3.5-flash-lite'],j={};
+  for(var mi=0;mi<MS.length&&!(j.candidates&&j.candidates[0]);mi++){
+    var res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MS[mi]+':generateContent?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    j=await res.json();
+  }
   var out=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts[0].text)||'تعذر الرد الآن، أعد المحاولة.';
   CHAT.push({role:'model',text:out});
   var b=document.getElementById('chat');b.lastChild.textContent=out;b.scrollTop=b.scrollHeight;
