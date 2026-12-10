@@ -137,7 +137,7 @@ textarea{min-height:90px;resize:vertical}
   <div class="card">
     <h3>✨ اشتراك مودة Premium</h3>
     <p class="big" style="margin:4px 0">600 دج / السنة</p>
-    <p class="mut">يفتح لك مرشد مودة بلا حدود (المجاني 3 رسائل يوميًا) وكل الميزات الجديدة القادمة، لسنة كاملة بلا تجديد تلقائي.</p>
+    <p class="mut">يفتح لك:<br>✅ مرشد مودة بلا حدود (المجاني 5 رسائل يوميًا)<br>✅ ردود أعمق وأطول، مع ذاكرة أطول لمحادثتكم<br>✅ شارة Premium في صفحة حسابك<br>✅ أولوية في كل الميزات الجديدة القادمة<br>سنة كاملة، بلا تجديد تلقائي.</p>
     <p class="mut" id="premState">—</p>
   </div>
   <div class="card" id="premPay">
@@ -155,6 +155,7 @@ textarea{min-height:90px;resize:vertical}
 <section class="page" id="p_me">
   <div class="card">
     <h3>👤 حسابي</h3>
+    <p id="meBadge" class="mut" style="display:none;color:var(--olive2);font-weight:800">✨ اشتراك Premium نشط ✓</p>
     <label>الاسم</label><input id="meName">
     <label>مرحلتي</label>
     <select id="mePhase">
@@ -243,6 +244,7 @@ function afterProfile(){
  document.getElementById('todayCh').textContent=CH[d%CH.length];
  document.getElementById('todayCh2').textContent=CH[d%CH.length];
  document.getElementById('myCode').textContent=prof.couple_code||'—';
+ var mb=document.getElementById("meBadge");if(mb)mb.style.display=ISPREM?"block":"none";
  document.getElementById('meName').value=prof.display_name||'';
  document.getElementById('mePhase').value=prof.phase||'improve';
  aiKey().then(function(k){document.getElementById('aiWarn').style.display=k?'none':'block';});
@@ -327,12 +329,12 @@ function bub(cls,t){var b=document.getElementById('chat');var d=document.createE
 var SYS='أنت "مرشد مودة"، مساعد ذكي متخصص في العلاقات الزوجية للجمهور العربي المسلم. قواعدك: تحدث العربية الفصحى المبسطة الدافئة. لا تحكم ولا تنحز لأي طرف (زوج أو زوجة). استمع أولًا، ثم حلل جذور المشكلة بهدوء، ثم اقترح حلولاً عملية عادلة للطرفين مع أمثلة لجُمل يمكن قولها. علّم مهارات الحوار والاستماع والاعتذار. خصّص نصائحك حسب مرحلة الزواج إن عرفتها. لا تشخّص اضطرابات نفسية ولا تصدر تشخيصًا طبيًا؛ إن بدا الأمر عميقًا فشجّع على استشارة مستشار أسري أو معالج نفسي مختص. إن وردت إشارة لعنف أو تهديد أو خطر فذكّر بلطف وبدون تشخيص بأن السلامة أولًا وأن طلب المساعدة من الجهات المختصة والمختصين حق ومهم. لا تطلب أبدًا معلومات تعريفية حساسة. اجعل ردك مختصرًا (5 أسطر كحد أقصى) ودافئًا وعمليًا، واختم أحيانًا بسؤال واحد يساعد الشخص على التفكير.';
 async function send(){
  var i=document.getElementById('chatIn'),t=i.value.trim();if(!t)return;
- if(!ISPREM){var g=gLeft();if(g.n>=3){bub('ai','وصلتَ حد الرسائل المجانية اليوم (3 رسائل). اشترك في مودة Premium لمرشد بلا حدود — 600 دج/سنة، من زر «اشتراك مودة» في الرئيسية.');return;}g.n++;localStorage.setItem('mw_g',JSON.stringify(g));}
+ if(!ISPREM){var g=gLeft();if(g.n>=5){bub('ai','وصلتَ حد الرسائل المجانية اليوم (5 رسائل). اشترك في مودة Premium لمرشد بلا حدود — 600 دج/سنة، من زر «اشتراك مودة» في الرئيسية.');return;}g.n++;localStorage.setItem('mw_g',JSON.stringify(g));}
  var K=await aiKey();
  if(!K){alert('المرشد الذكي يحتاج مفتاح Google AI Studio — يضيفه مطوّر التطبيق من لوحة الإدارة admin.html');return;}
  i.value='';CHAT.push({role:'user',text:t});bub('me',t);
  bub('ai','…');
- var body={systemInstruction:{parts:[{text:SYS}]},contents:CHAT.slice(-12).map(function(m){return {role:m.role==='user'?'user':'model',parts:[{text:m.text}]}})};
+ var sys=ISPREM?SYS.replace('(5 أسطر كحد أقصى)','(10 أسطر كحد أقصى)'):SYS;var body={systemInstruction:{parts:[{text:sys}]},contents:CHAT.slice(ISPREM?-24:-12).map(function(m){return {role:m.role==='user'?'user':'model',parts:[{text:m.text}]}})};
  try{
   var MS=['gemini-3.8-flash','gemini-3.5-flash-lite'],j={};
   for(var mi=0;mi<MS.length&&!(j.candidates&&j.candidates[0]);mi++){
