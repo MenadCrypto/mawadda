@@ -68,6 +68,7 @@ textarea{min-height:90px;resize:vertical}
       <button class="btn" onclick="go('p_guide')">تحدث مع مرشد مودة</button>
       <button class="btn pink" onclick="go('p_room')">حل خلاف بيننا</button>
       <button class="btn ghost" onclick="go('p_prem')">✨ اشتراك مودة</button>
+      <button class="btn" onclick="go('p_story')">🌟 قصص نجاح</button>
     </div>
   </div>
   <div class="card">
@@ -152,6 +153,21 @@ textarea{min-height:90px;resize:vertical}
     <button class="btn wide" onclick="activatePrem()">تفعيل الاشتراك</button>
   </div>
 </section>
+<!-- قصص النجاح -->
+<section class="page" id="p_story">
+  <div class="card">
+    <h3>🌟 قصص النجاح</h3>
+    <p class="mut">شارك تجربتك الناجحة مع زوجك أو زوجتك لتلهم غيركما. اكتب باحترام ودون تفاصيل خاصة، وتظهر باسم مستعار.</p>
+    <label>الاسم المستعار (اختياري)</label><input id="stName" placeholder="زوج من الجزائر" maxlength="30">
+    <label>قصتك باختصار</label><textarea id="stText" rows="4" maxlength="400" placeholder="كيف تجاوزتما خلافًا وكبرتما مع الوقت…"></textarea>
+    <button class="btn wide" onclick="saveStory()">نشر قصتي</button>
+    <button class="btn wide ghost" id="stDel" style="display:none;margin-top:8px" onclick="delStory()">حذف قصتي</button>
+  </div>
+  <div class="card">
+    <h3>📘 ألهم الآخرين</h3>
+    <div id="stList" class="mut">جارٍ التحميل…</div>
+  </div>
+</section>
 <section class="page" id="p_me">
   <div class="card">
     <h3>👤 حسابي</h3>
@@ -177,6 +193,11 @@ textarea{min-height:90px;resize:vertical}
     <p class="mut" style="margin-top:6px">⚠️ إذا كنت تمر بوقت صعب أو خطر، فتواصل مع مختص أسري أو الجهات المختصة في بلدك. مودة داعم وليس بديلًا عن المساعدة المتخصصة.</p>
   </div>
   <button class="btn wide" style="background:#fff;color:#C0392B;border:1.5px solid #E8B4B0" onclick="logout()">تسجيل الخروج</button>
+  <div class="card" id="installCard" style="display:none">
+    <h3>📥 ثبّت مودة في هاتفك</h3>
+    <p class="mut" id="installHint">أضف مودة كتطبيق على شاشتك الرئيسية، ويفتح مباشرة كأي تطبيق.</p>
+    <button class="btn wide" id="installBtn" onclick="doInstall()">تثبيت التطبيق</button>
+  </div>
 </section>
 </main>
 <nav class="nav">
@@ -214,7 +235,7 @@ var MSGS=['الحب شعور، والزواج مهارة تُتقن كل يوم.
 var ACT=['جهّز كوبًا من الشاي أو القهوة لشريكك دون أن يطلب.','اقترحا نزهة قصيرة عند الغروب اليوم أو غدًا.','اكتبوا قائمة مشتركة: 5 أشياء نحبها في بيتنا ونحسّنها معًا.','صوّرا ذكرى اليوم واحفظوها 📸.','اطبخا طبقًا يحبه كلاكما وتشاركا في التحضير.','اتصلوا بأهل أحدكم وحققوا صلة رحم جميلة.','خصصا 15 دقيقة للمشي معًا بعد العشاء.','اكتب لشريكك رسالة قصيرة: "أفكر فيك".','رتّبوا زاوية في البيت معًا وحوّلوها لركن هدوءكما.','خططا لموعد أسبوعي ثابت: قهوة، نزهة، أو عشاء بسيط.'];
 var CH=['قل لشريكك ثلاثة أشياء تحبها فيه','أرسل رسالة حب غير متوقعة','خصصا 20 دقيقة حديثًا دون هواتف','تذكّرا أجمل لحظة جمعتكم وشاركاها','اسأل: ما الذي أفعله ليكون يومك أفضل؟','خططا لموعد بسيط هذا الأسبوع','اشكر شريكك على شيء فعله هذا الأسبوع','اتركا الهواتف خلال وجبة العشاء','اعتذر عن شيء صغير ما زال في القلب','اقترح نشاطًا يحبه شريكك وافعلاه','اكتب ملاحظة حب وأخفِها حيث يجدها','استمعا 10 دقائق لكل طرف دون مقاطعة','امدح شريكك أمام الآخرين أو في رسالة','افعلا شيئًا جديدًا معًا اليوم','اسألا عن حلم قديم لم تشاركوه قبلًا','اعتنِ بشريكك دون سبب واضح','اصنع فطورًا أو قهوة لشريكك','شاركا ذكرى الخطوبة أو الزواج','اسأل: كيف يمكنني دعمك أكثر؟','راجعا الميزانية 15 دقيقة بروح إيجابية','صلّيا معًا وادعُ لبعضكم بخير','اقرئا آية وتدبرا معناها في حياتكما','تساهلا بصدق في أمر صغير','اتصل بنصفك النهاري لسؤال: كيف حالك؟','تجنبا النقد يومًا كاملًا واستبدلا به التوجيه بلطف','ارتاحا معًا 15 دقيقة دون شاشات','اكتب قائمة أشياء تحبها في شريكك وشاركها','خططا لزيارة أهل أو صلة رحم معًا','شاركا طعامًا يحبه كلاكما','اكتبا هدفًا مشتركًا للعائلة واتفقوا عليه','اسأل: ما أجمل شيء في يومك اليوم؟'];
 var ROOMQ=['ما أهم شيء تحتاجه من شريكك هذا الأسبوع؟','كيف تحب أن تُظهر محبتك لك: بالكلام، بالفعل، بالوقت، أم بالهدايا؟','ما الشيء الذي يريحك بعد يوم طويل؟','ما موقفًا من شريكك تقدّره كثيرًا؟','ما الذي يزعجك في تواصلنا، وكيف نحسّنه؟','ما حلمك القريب كأسرة؟','كيف تحب أن نحل خلافًا صغيرًا عندما يحدث؟','ما أهم أولوية مالية عندك في هذه المرحلة؟','كيف تريد أن نتعامل مع تدخّل الأهل بلباقة؟','ما الذي يجعلك تشعر بالامتنان اليوم؟','كيف نوزّع مهام البيت بعدل ويرضينا الاثنان؟','ما أفضل ذكرى لنا هذا الشهر؟','ما توقعاتك من السنة القادمة لأسرة صغيرة؟','كيف نساعد بعضنا على النمو والتطور؟'];
-function go(p){['p_home','p_guide','p_ch','p_room','p_me','p_prem'].forEach(function(x){document.getElementById(x).className='page'+(x===p?' on':'');});['n_home','n_guide','n_ch','n_room','n_me'].forEach(function(x){var el=document.getElementById(x);if(el)el.className=(x==='n_'+p.slice(2))?'on':'';});window.scrollTo(0,0);});['n_home','n_guide','n_ch','n_room','n_me'].forEach(function(x){document.getElementById(x).className=(x==='n_'+p.slice(2))?'on':'';});window.scrollTo(0,0);}
+function go(p){['p_home','p_guide','p_ch','p_room','p_me','p_prem','p_story'].forEach(function(x){document.getElementById(x).className='page'+(x===p?' on':'');});['n_home','n_guide','n_ch','n_room','n_me'].forEach(function(x){var el=document.getElementById(x);if(el)el.className=(x==='n_'+p.slice(2))?'on':'';});window.scrollTo(0,0);});['n_home','n_guide','n_ch','n_room','n_me'].forEach(function(x){document.getElementById(x).className=(x==='n_'+p.slice(2))?'on':'';});window.scrollTo(0,0);}
 function say(el,t){el.textContent=t;}
 function dstr(){var x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
 function doy(){var n=new Date(),s=new Date(n.getFullYear(),0,0);return Math.floor((n-s)/864e5);}
@@ -248,7 +269,7 @@ function afterProfile(){
  document.getElementById('meName').value=prof.display_name||'';
  document.getElementById('mePhase').value=prof.phase||'improve';
  aiKey().then(function(k){document.getElementById('aiWarn').style.display=k?'none':'block';});
- loadCouple();loadDaily();loadRoom();
+ loadCouple();loadDaily();loadRoom();loadStories();
 }
 async function saveOb(){
  var n=document.getElementById('obName').value.trim(),ph=document.getElementById('obPhase').value;
@@ -346,6 +367,38 @@ async function send(){
   var b=document.getElementById('chat');b.lastChild.textContent=out;b.scrollTop=b.scrollHeight;
  }catch(e){var b=document.getElementById('chat');b.lastChild.textContent='تعذر الاتصال بالمرشد الآن — تأكد من الأنترنت ('+String(e&&e.message||'').slice(0,60)+').';}
 }
+async function saveStory(){
+ var t=document.getElementById('stText').value.trim();
+ if(t.length<20)return alert('اكتب قصتك (20 حرفًا على الأقل)');
+ var n=document.getElementById('stName').value.trim()||'صديق مودة';
+ try{await DB.collection('mawadda_profiles').doc(me.uid).set({story_text:t.slice(0,400),story_name:n.slice(0,30),story_at:Date.now()},{merge:true});}catch(e){return alert('تعذر النشر، أعد المحاولة');}
+ prof.story_text=t.slice(0,400);prof.story_name=n.slice(0,30);prof.story_at=Date.now();
+ document.getElementById('stText').value='';
+ alert('نُشرت قصتك ✓ شكرًا لمشاركتك');loadStories();
+}
+async function delStory(){
+ try{await DB.collection('mawadda_profiles').doc(me.uid).set({story_text:'',story_name:'',story_at:0},{merge:true});}catch(e){return alert('تعذر الحذف، أعد المحاولة');}
+ prof.story_at=0;alert('حُذفت قصتك');loadStories();
+}
+function escH(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+async function loadStories(){
+ var l=document.getElementById('stList');if(!l)return;
+ try{
+  var q=await DB.collection('mawadda_profiles').where('story_at','>',0).orderBy('story_at','desc').limit(30).get();
+  var h='';
+  q.forEach(function(d){var v=d.data();if(!v.story_text)return;var dt=new Date(v.story_at).toLocaleDateString('ar-DZ');h+='<p style="border-bottom:1px solid var(--line);padding:10px 0"><b>'+escH(v.story_name||'صديق مودة')+'</b> <span style="color:var(--dim);font-size:.75rem">'+dt+'</span><br>'+escH(v.story_text)+'</p>';});
+  l.innerHTML=h||'لا قصص بعد — كن أول من يشارك تجربته الناجحة.';
+ }catch(e){l.textContent='تعذر تحميل القصص الآن.';}
+ var has=prof&&prof.story_at>0;
+ var dl=document.getElementById('stDel');if(dl)dl.style.display=has?'block':'none';
+}
+var deferPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferPrompt=e;var c=document.getElementById('installCard');if(c)c.style.display='block';});
+function doInstall(){if(!deferPrompt)return;deferPrompt.prompt();deferPrompt=null;}
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)){var ic0=document.getElementById('installCard');if(ic0){ic0.style.display='block';var ib0=document.getElementById('installBtn');if(ib0)ib0.style.display='none';var ih0=document.getElementById('installHint');if(ih0)ih0.textContent='على الآيفون: اضغط زر المشاركة في المتصفح ثم «إضافة إلى الشاشة الرئيسية».';}}
+function endIntro(){var el=document.getElementById('intro');if(el)el.style.display='none';try{localStorage.setItem('mw_intro','1');}catch(e){}var v=document.getElementById('introV');if(v){try{v.pause();}catch(e){}}}
+(function(){var show=false;try{show=!localStorage.getItem('mw_intro');}catch(e){}
+ if(show){var el=document.getElementById('intro');if(el){el.style.display='flex';var v=document.getElementById('introV');if(v){v.addEventListener('ended',endIntro);var p=v.play();if(p&&p.catch)p.catch(function(){});}}}})();
 function codeOk(c){c=(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8||c.slice(0,2)!=='MW')return false;var b=parseInt(c.slice(2,6),16),k=parseInt(c.slice(6,8),16);if(isNaN(b)||isNaN(k))return false;return (b*7919)%256===k;}
 async function activatePrem(){
  var c=document.getElementById('premCode').value.trim();
@@ -364,5 +417,9 @@ function logout(){AUTH.signOut().then(function(){location='login.html'});}
 init();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
+<div id="intro" style="position:fixed;inset:0;background:#FBF5E3;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center">
+  <video id="introV" src="intro.mp4" muted playsinline preload="auto" style="width:100%;max-width:440px"></video>
+  <button class="btn ghost" style="position:absolute;top:22px;left:22px" onclick="endIntro()">تخطي</button>
+</div>
 </body>
 </html>
