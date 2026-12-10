@@ -313,10 +313,10 @@ async function send(){
     var res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MS[mi]+':generateContent?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     j=await res.json();
   }
-  var out=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts[0].text)||'تعذر الرد الآن، أعد المحاولة.';
+  var out=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts[0].text)||('تعذر الرد الآن'+((j.error&&j.error.message)?' — '+j.error.message.slice(0,90):'')+'، أعد المحاولة.');
   CHAT.push({role:'model',text:out});
   var b=document.getElementById('chat');b.lastChild.textContent=out;b.scrollTop=b.scrollHeight;
- }catch(e){var b=document.getElementById('chat');b.lastChild.textContent='تعذر الاتصال بالمرشد الآن.';}
+ }catch(e){var b=document.getElementById('chat');b.lastChild.textContent='تعذر الاتصال بالمرشد الآن — تأكد من الأنترنت ('+String(e&&e.message||'').slice(0,60)+').';}
 }
 async function saveMe(){
  try{await DB.collection('mawadda_profiles').doc(me.uid).set({display_name:document.getElementById('meName').value.trim(),phase:document.getElementById('mePhase').value},{merge:true});}catch(e){return alert(e.message);}
