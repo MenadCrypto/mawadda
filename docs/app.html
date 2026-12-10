@@ -67,6 +67,7 @@ textarea{min-height:90px;resize:vertical}
     <div class="row" style="flex-wrap:wrap;gap:8px">
       <button class="btn" onclick="go('p_guide')">تحدث مع مرشد مودة</button>
       <button class="btn pink" onclick="go('p_room')">حل خلاف بيننا</button>
+      <button class="btn ghost" onclick="go('p_prem')">✨ اشتراك مودة</button>
     </div>
   </div>
   <div class="card">
@@ -131,6 +132,26 @@ textarea{min-height:90px;resize:vertical}
   </div>
 </section>
 <!-- حسابي -->
+<!-- الاشتراك -->
+<section class="page" id="p_prem">
+  <div class="card">
+    <h3>✨ اشتراك مودة Premium</h3>
+    <p class="big" style="margin:4px 0">600 دج / السنة</p>
+    <p class="mut">يفتح لك مرشد مودة بلا حدود (المجاني 3 رسائل يوميًا) وكل الميزات الجديدة القادمة، لسنة كاملة بلا تجديد تلقائي.</p>
+    <p class="mut" id="premState">—</p>
+  </div>
+  <div class="card" id="premPay">
+    <h3>💸 طريقة الدفع (تحويل بريدي)</h3>
+    <p class="mut">CCP: <b dir="ltr">0012916526 clé 91</b><br>BaridiMob: <b dir="ltr">00799999001291652691</b><br>الاسم: Menad Larbi</p>
+    <p class="mut">بعد التحويل أرسل صورة الوصل عبر واتساب <b dir="ltr">0673 85 94 26</b> وستصلك رسالة بكود التفعيل.</p>
+    <a class="btn wide" href="https://wa.me/213673859426" target="_blank" rel="noopener">إرسال الوصل عبر واتساب</a>
+  </div>
+  <div class="card" id="premAct">
+    <h3>🔑 كود التفعيل</h3>
+    <input id="premCode" placeholder="MW-XXXXXX" style="direction:ltr;text-transform:uppercase">
+    <button class="btn wide" onclick="activatePrem()">تفعيل الاشتراك</button>
+  </div>
+</section>
 <section class="page" id="p_me">
   <div class="card">
     <h3>👤 حسابي</h3>
@@ -185,14 +206,14 @@ textarea{min-height:90px;resize:vertical}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-var AUTH=null,DB=null,me=null,prof=null,couple=null,day='';
+var AUTH=null,DB=null,me=null,prof=null,couple=null,day='',ISPREM=false;
 var CFG=window.MW&&window.MW.fb;
 try{ if(CFG&&CFG.apiKey){ firebase.initializeApp(CFG); AUTH=firebase.auth(); DB=firebase.firestore(); } }catch(e){}
 var MSGS=['الحب شعور، والزواج مهارة تُتقن كل يوم. أنتما اليوم تتعلمان معًا 🌿','خلافكما الصغير اليوم فرصة لفهم أعمق غدًا، لا حربًا صغيرة.','الكلمة الطيبة باب من أبواب الرحمة بينكما، ابدأ بها يومك.','الاستماع الكامل دون مقاطعة أجمل هدية تعطينها لشريكك اليوم.','الامتنان يضاعف النعمة: قل لشريكك شكرًا على شيء صغير اليوم.','لا تقارن رحلتكما برحلة أحد، كل بيت له نجمه ومداره.','الاعتراف بالخطأ قوة، والاعتذار بلطف فنّ يُبنى بالتدريب.','عندما تتجادلان، حاوِرا المشكلة لا بعضكما.','دقيقة اهتمام صادقة اليوم تمنع أسبوعًا من البرود غدًا.','ادعُ لشريكك في ظاهر الليل، فالدعاء الصادق يفرّح القلوب.'];
 var ACT=['جهّز كوبًا من الشاي أو القهوة لشريكك دون أن يطلب.','اقترحا نزهة قصيرة عند الغروب اليوم أو غدًا.','اكتبوا قائمة مشتركة: 5 أشياء نحبها في بيتنا ونحسّنها معًا.','صوّرا ذكرى اليوم واحفظوها 📸.','اطبخا طبقًا يحبه كلاكما وتشاركا في التحضير.','اتصلوا بأهل أحدكم وحققوا صلة رحم جميلة.','خصصا 15 دقيقة للمشي معًا بعد العشاء.','اكتب لشريكك رسالة قصيرة: "أفكر فيك".','رتّبوا زاوية في البيت معًا وحوّلوها لركن هدوءكما.','خططا لموعد أسبوعي ثابت: قهوة، نزهة، أو عشاء بسيط.'];
 var CH=['قل لشريكك ثلاثة أشياء تحبها فيه','أرسل رسالة حب غير متوقعة','خصصا 20 دقيقة حديثًا دون هواتف','تذكّرا أجمل لحظة جمعتكم وشاركاها','اسأل: ما الذي أفعله ليكون يومك أفضل؟','خططا لموعد بسيط هذا الأسبوع','اشكر شريكك على شيء فعله هذا الأسبوع','اتركا الهواتف خلال وجبة العشاء','اعتذر عن شيء صغير ما زال في القلب','اقترح نشاطًا يحبه شريكك وافعلاه','اكتب ملاحظة حب وأخفِها حيث يجدها','استمعا 10 دقائق لكل طرف دون مقاطعة','امدح شريكك أمام الآخرين أو في رسالة','افعلا شيئًا جديدًا معًا اليوم','اسألا عن حلم قديم لم تشاركوه قبلًا','اعتنِ بشريكك دون سبب واضح','اصنع فطورًا أو قهوة لشريكك','شاركا ذكرى الخطوبة أو الزواج','اسأل: كيف يمكنني دعمك أكثر؟','راجعا الميزانية 15 دقيقة بروح إيجابية','صلّيا معًا وادعُ لبعضكم بخير','اقرئا آية وتدبرا معناها في حياتكما','تساهلا بصدق في أمر صغير','اتصل بنصفك النهاري لسؤال: كيف حالك؟','تجنبا النقد يومًا كاملًا واستبدلا به التوجيه بلطف','ارتاحا معًا 15 دقيقة دون شاشات','اكتب قائمة أشياء تحبها في شريكك وشاركها','خططا لزيارة أهل أو صلة رحم معًا','شاركا طعامًا يحبه كلاكما','اكتبا هدفًا مشتركًا للعائلة واتفقوا عليه','اسأل: ما أجمل شيء في يومك اليوم؟'];
 var ROOMQ=['ما أهم شيء تحتاجه من شريكك هذا الأسبوع؟','كيف تحب أن تُظهر محبتك لك: بالكلام، بالفعل، بالوقت، أم بالهدايا؟','ما الشيء الذي يريحك بعد يوم طويل؟','ما موقفًا من شريكك تقدّره كثيرًا؟','ما الذي يزعجك في تواصلنا، وكيف نحسّنه؟','ما حلمك القريب كأسرة؟','كيف تحب أن نحل خلافًا صغيرًا عندما يحدث؟','ما أهم أولوية مالية عندك في هذه المرحلة؟','كيف تريد أن نتعامل مع تدخّل الأهل بلباقة؟','ما الذي يجعلك تشعر بالامتنان اليوم؟','كيف نوزّع مهام البيت بعدل ويرضينا الاثنان؟','ما أفضل ذكرى لنا هذا الشهر؟','ما توقعاتك من السنة القادمة لأسرة صغيرة؟','كيف نساعد بعضنا على النمو والتطور؟'];
-function go(p){['p_home','p_guide','p_ch','p_room','p_me'].forEach(function(x){document.getElementById(x).className='page'+(x===p?' on':'');});['n_home','n_guide','n_ch','n_room','n_me'].forEach(function(x){document.getElementById(x).className=(x==='n_'+p.slice(2))?'on':'';});window.scrollTo(0,0);}
+function go(p){['p_home','p_guide','p_ch','p_room','p_me','p_prem'].forEach(function(x){document.getElementById(x).className='page'+(x===p?' on':'');});['n_home','n_guide','n_ch','n_room','n_me'].forEach(function(x){var el=document.getElementById(x);if(el)el.className=(x==='n_'+p.slice(2))?'on':'';});window.scrollTo(0,0);});['n_home','n_guide','n_ch','n_room','n_me'].forEach(function(x){document.getElementById(x).className=(x==='n_'+p.slice(2))?'on':'';});window.scrollTo(0,0);}
 function say(el,t){el.textContent=t;}
 function dstr(){var x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
 function doy(){var n=new Date(),s=new Date(n.getFullYear(),0,0);return Math.floor((n-s)/864e5);}
@@ -212,6 +233,10 @@ async function init(){
 }
 function afterProfile(){
  document.getElementById('obModal').classList.remove('on');
+ ISPREM=!!(prof&&prof.premium_until&&new Date(prof.premium_until)>new Date());
+ var ps=document.getElementById('premState');if(ps)ps.textContent=ISPREM?('اشتراكك نشط حتى '+new Date(prof.premium_until).toLocaleDateString('ar-DZ')):'غير مشترك حاليًا';
+ var pp=document.getElementById('premPay');if(pp)pp.style.display=ISPREM?'none':'block';
+ var pa=document.getElementById('premAct');if(pa)pa.style.display=ISPREM?'none':'block';
  var d=doy();
  document.getElementById('dailyMsg').textContent=MSGS[d%MSGS.length];
  document.getElementById('dailyAct').textContent=ACT[d%ACT.length];
@@ -302,6 +327,7 @@ function bub(cls,t){var b=document.getElementById('chat');var d=document.createE
 var SYS='أنت "مرشد مودة"، مساعد ذكي متخصص في العلاقات الزوجية للجمهور العربي المسلم. قواعدك: تحدث العربية الفصحى المبسطة الدافئة. لا تحكم ولا تنحز لأي طرف (زوج أو زوجة). استمع أولًا، ثم حلل جذور المشكلة بهدوء، ثم اقترح حلولاً عملية عادلة للطرفين مع أمثلة لجُمل يمكن قولها. علّم مهارات الحوار والاستماع والاعتذار. خصّص نصائحك حسب مرحلة الزواج إن عرفتها. لا تشخّص اضطرابات نفسية ولا تصدر تشخيصًا طبيًا؛ إن بدا الأمر عميقًا فشجّع على استشارة مستشار أسري أو معالج نفسي مختص. إن وردت إشارة لعنف أو تهديد أو خطر فذكّر بلطف وبدون تشخيص بأن السلامة أولًا وأن طلب المساعدة من الجهات المختصة والمختصين حق ومهم. لا تطلب أبدًا معلومات تعريفية حساسة. اجعل ردك مختصرًا (5 أسطر كحد أقصى) ودافئًا وعمليًا، واختم أحيانًا بسؤال واحد يساعد الشخص على التفكير.';
 async function send(){
  var i=document.getElementById('chatIn'),t=i.value.trim();if(!t)return;
+ if(!ISPREM){var g=gLeft();if(g.n>=3){bub('ai','وصلتَ حد الرسائل المجانية اليوم (3 رسائل). اشترك في مودة Premium لمرشد بلا حدود — 600 دج/سنة، من زر «اشتراك مودة» في الرئيسية.');return;}g.n++;localStorage.setItem('mw_g',JSON.stringify(g));}
  var K=await aiKey();
  if(!K){alert('المرشد الذكي يحتاج مفتاح Google AI Studio — يضيفه مطوّر التطبيق من لوحة الإدارة admin.html');return;}
  i.value='';CHAT.push({role:'user',text:t});bub('me',t);
@@ -318,6 +344,16 @@ async function send(){
   var b=document.getElementById('chat');b.lastChild.textContent=out;b.scrollTop=b.scrollHeight;
  }catch(e){var b=document.getElementById('chat');b.lastChild.textContent='تعذر الاتصال بالمرشد الآن — تأكد من الأنترنت ('+String(e&&e.message||'').slice(0,60)+').';}
 }
+function codeOk(c){c=(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8||c.slice(0,2)!=='MW')return false;var b=parseInt(c.slice(2,6),16),k=parseInt(c.slice(6,8),16);if(isNaN(b)||isNaN(k))return false;return (b*7919)%65536===k;}
+async function activatePrem(){
+ var c=document.getElementById('premCode').value.trim();
+ if(!codeOk(c))return alert('الكود غير صحيح — تأكد من نسخه كما وصلك');
+ var until=new Date(Date.now()+365*24*3600*1000).toISOString();
+ try{await DB.collection('mawadda_profiles').doc(me.uid).set({premium_until:until},{merge:true});}catch(e){return alert('تعذر الحفظ، أعد المحاولة');}
+ prof=Object.assign({},prof||{},{premium_until:until});ISPREM=true;afterProfile();
+ alert('تم تفعيل اشتراك مودة Premium لسنة كاملة ✓');
+}
+function gLeft(){var t=dstr(),o={};try{o=JSON.parse(localStorage.getItem('mw_g')||'{}');}catch(e){o={};}if(o.d!==t)o={d:t,n:0};return o;}
 async function saveMe(){
  try{await DB.collection('mawadda_profiles').doc(me.uid).set({display_name:document.getElementById('meName').value.trim(),phase:document.getElementById('mePhase').value},{merge:true});}catch(e){return alert(e.message);}
  prof.display_name=document.getElementById('meName').value.trim();alert('حُفظ ✓');

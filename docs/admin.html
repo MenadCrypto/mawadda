@@ -93,6 +93,14 @@ td{padding:7px 6px;border-bottom:1px solid #F5EFE6;word-break:break-all}
     </div>
 
     <div class="panel">
+      <h3>🎟️ أكواد اشتراك مودة Premium (600 دج/سنة)</h3>
+      <div class="row"><button class="go" style="width:auto;padding:12px 22px" onclick="genPrem()">توليد كود جديد</button></div>
+      <div class="msg" id="genOut" style="direction:ltr;font-size:1.15rem;letter-spacing:2px"></div>
+      <div class="row"><button class="b2" style="width:auto;margin:0" onclick="copyPrem()">نسخ الكود</button></div>
+      <div class="note">كل كود يفتح اشتراك سنة كاملة لمن يُدخله في صفحة «اشتراك مودة» داخل التطبيق. الكود صالح بنيويًا (تحقق رياضي) ولا يُخزَّن في قاعدة البيانات، فلا يمكن تخمينه بسهولة.</div>
+    </div>
+
+    <div class="panel">
       <h3>👥 المستخدمون</h3>
       <div style="overflow-x:auto"><table>
         <thead><tr><th>الاسم</th><th>المرحلة</th><th>رمز الربط</th><th>UID</th></tr></thead>
@@ -176,6 +184,8 @@ async function testKey(){
     else{msgK('رفض Google المفتاح: '+((j.error&&j.error.message)||'مفتاح غير صالح'),'err');}
   }catch(e){msgK('تعذر الاتصال بـ Google','err');}
 }
+function genPrem(){var b='';for(var i=0;i<4;i++)b+='0123456789ABCDEF'[Math.floor(Math.random()*16)];var k=((parseInt(b,16)*7919)%65536).toString(16).toUpperCase();if(k.length<2)k='0'+k;var c='MW'+b+k;document.getElementById('genOut').textContent=c.slice(0,2)+'-'+c.slice(2);}
+function copyPrem(){var t=document.getElementById('genOut').textContent.replace(/-/g,'');if(t&&navigator.clipboard)navigator.clipboard.writeText(t);}
 function msgK(t,c){var m=document.getElementById('keyMsg');m.textContent=t;m.className='msg '+(c||'');}
 async function loadDash(u){
   document.getElementById('whoAmI').textContent=u.email||'';
