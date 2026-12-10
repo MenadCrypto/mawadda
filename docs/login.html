@@ -47,31 +47,37 @@ a.back{color:var(--dim);font-size:.8rem;text-decoration:none;display:block;text-
   <a class="back" href="index.html">← الرئيسية</a>
 </div>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-var SB=(window.MW&&typeof supabase!=='undefined')?supabase.createClient(window.MW.supabaseUrl,window.MW.supabaseKey):null;
+var AUTH=null;
+try{ if(window.MW&&window.MW.fb&&window.MW.fb.apiKey){ firebase.initializeApp(window.MW.fb); AUTH=firebase.auth(); } }catch(e){}
 var M='li';
 function mode(m){M=m;document.getElementById('t_li').className=(m==='li')?'on':'';document.getElementById('t_su').className=(m==='su')?'on':'';document.getElementById('su_fields').style.display=(m==='su')?'block':'none';document.getElementById('btn').textContent=(m==='su')?'إنشاء الحساب':'الدخول';document.getElementById('msg').textContent='';}
 function say(t,ok){var m=document.getElementById('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');}
 function togglePass(){var f=document.getElementById('f_pass');var s=f.type==='password';f.type=s?'text':'password';document.getElementById('eye').textContent=s?'🙈':'👁️';}
+function arErr(e){
+ var c=e&&e.code||'';
+ if(c.indexOf('invalid-credential')>-1||c.indexOf('wrong-password')>-1||c.indexOf('user-not-found')>-1)return 'بريد أو كلمة مرور غير صحيحة';
+ if(c.indexOf('email-already-in-use')>-1)return 'هذا البريد مسجل من قبل، سجّل الدخول';
+ if(c.indexOf('weak-password')>-1)return 'كلمة المرور ضعيفة (6 أحرف على الأقل)';
+ if(c.indexOf('invalid-email')>-1)return 'البريد غير صحيح';
+ return 'خطأ: '+(e.message||c);
+}
 function go(){
- if(!SB)return say('تعذر الاتصال، أعد المحاولة.');
+ if(!AUTH)return say('التطبيق بانتظار إعداد Firebase في config.js (apiKey وauthDomain وprojectId).');
  var e=document.getElementById('f_email').value.trim(),p=document.getElementById('f_pass').value;
  if(!e||p.length<6)return say('أدخل بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.');
  if(M==='li'){say('جارٍ الدخول…',true);
-  SB.auth.signInWithPassword({email:e,password:p}).then(function(r){
-   if(r.error)return say('خطأ: '+(r.error.message==='Invalid login credentials'?'بريد أو كلمة مرور غير صحيحة':r.error.message));
-   location='app.html';});
+  AUTH.signInWithEmailAndPassword(e,p).then(function(){location='app.html';}).catch(function(er){say(arErr(er));});
  }else{var n=document.getElementById('f_name').value.trim();
   if(n.length<2)return say('أدخل اسمك.');
   say('جارٍ إنشاء الحساب…',true);
-  SB.auth.signUp({email:e,password:p}).then(function(r){
-   if(r.error)return say('خطأ: '+r.error.message);
-   say('تم إنشاء الحساب ✓ سجّل الدخول الآن.',true);document.getElementById('f_pass').value='';});
+  AUTH.createUserWithEmailAndPassword(e,p).then(function(){location='app.html';}).catch(function(er){say(arErr(er));});
  }
 }
 document.getElementById('f_pass').addEventListener('keydown',function(ev){if(ev.key==='Enter')go();});
-SB&&SB.auth.getSession().then(function(r){if(r.data&&r.data.session)location='app.html';});
+AUTH&&AUTH.onAuthStateChanged(function(u){if(u)location='app.html';});
 </script>
 </body>
 </html>
